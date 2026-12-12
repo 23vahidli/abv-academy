@@ -1,0 +1,77 @@
+rules_version = '2';
+// Kurs idarəetmə — Firestore təhlükəsizlik qaydaları.
+// Firebase konsolu → Firestore Database → Rules bölməsinə bütöv yapışdırıb «Publish» basın.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function userPath(id) { return /databases/$(database)/documents/users/$(id); }
+    function me() { return get(userPath(request.auth.uid)).data; }
+    function isRole(r) { return signed() && me().role == r && me().get('active', true) != false; }
+    function admin() { return isRole('admin'); }
+    function teacher() { return isRole('teacher'); }
+    function teachesG(gid) { return teacher() && get(/databases/$(database)/documents/groups/$(gid)).data.teacherId == request.auth.uid; }
+    function ownOrChild(sid) { return signed() && (sid == request.auth.uid || (isRole('parent') && sid in me().get('childIds', []))); }
+    function setupDone() { return exists(/databases/$(database)/documents/meta/setup); }
+    function firstAdmin() { return signed() && !setupDone() && getAfter(userPath(request.auth.uid)).data.role == 'admin'; }
+
+    match /meta/{d} {
+      allow read: if true;
+      allow create: if admin() || firstAdmin();
+      allow update, delete: if admin() && d != 'setup';
+    }
+
+    match /users/{id} {
+      allow read: if signed() && (id == request.auth.uid || admin() || teacher() || (isRole('parent') && id in me().get('childIds', [])));
+      allow create: if admin() || (id == request.auth.uid && request.resource.data.role == 'admin' && !setupDone()
+                         && existsAfter(/databases/$(database)/documents/meta/setup));
+      allow update: if admin();
+      allow delete: if admin() && id != request.auth.uid;
+    }
+
+    match /groups/{id} {
+      allow read: if signed();
+      allow write: if admin();
+    }
+
+    match /payments/{id} {
+      allow read: if admin() || ownOrChild(resource.data.sid);
+      allow write: if admin();
+    }
+
+    match /exams/{id} {
+      allow read: if signed();
+      allow create, update: if admin() || teachesG(request.resource.data.gid);
+      allow delete: if admin() || teachesG(resource.data.gid);
+    }
+
+    match /results/{id} {
+      allow read: if admin() || teacher() || ownOrChild(resource.data.sid);
+      allow create, update: if admin() || teachesG(request.resource.data.gid);
+      allow delete: if admin() || teachesG(resource.data.gid);
+    }
+
+    match /attendance/{id} {
+      allow read: if admin() || teacher() || ownOrChild(resource.data.sid);
+      allow create, update: if admin() || teachesG(request.resource.data.gid);
+      allow delete: if admin() || teachesG(resource.data.gid);
+    }
+
+    match /homework/{id} {
+      allow read: if signed();
+      allow create, update: if admin() || teachesG(request.resource.data.gid);
+      allow delete: if admin() || teachesG(resource.data.gid);
+    }
+
+    match /notes/{id} {
+      allow read: if admin() || teacher() || ownOrChild(resource.data.sid);
+      allow create: if (admin() || teacher()) && request.resource.data.by == request.auth.uid;
+      allow delete: if admin() || (teacher() && resource.data.by == request.auth.uid);
+    }
+
+    match /news/{id} {
+      allow read: if signed();
+      allow create: if (admin() || teacher()) && request.resource.data.by == request.auth.uid;
+      allow delete: if admin() || (teacher() && resource.data.by == request.auth.uid);
+    }
+  }
+}

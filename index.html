@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABV Academy</title>
+<meta name="claude:search" content="Kurs idarəetmə veb-proqramı: idarəçi, müəllim, valideyn və şagird üçün ayrı girişlər. Şagirdlər, qruplar, dərs cədvəli, aylıq ödənişlər və borclar, davamiyyət, imtahan nəticələri və reytinq, ev tapşırıqları, müəllim qeydləri və elanlar. Telefona proqram kimi quraşdırıla bilən, mavi-ağ metro xətti üslubunda sayt.">
+<meta name="theme-color" content="#0a5cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121620,#e8ecf3);--mut:light-dark(#5b6476,#9aa3b5);--line:light-dark(#e3e7ee,#262c38);--card:light-dark(#f4f6fa,#161b24);--blue:#0a5cff;--red:#e6261f;--green:#00a05a;--amber:#e09e00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em}h2{font-size:26px;font-weight:800}h3{font-size:18px;font-weight:800}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}button.del{color:var(--red)}button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.screen{display:none}.screen.on{display:block}
+#login.on,#setup.on{display:grid}
+#login,#setup{min-height:100vh;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.art{background:var(--blue);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;min-height:260px}
+.art h1{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1.05;max-width:13ch;position:relative}
+.art p{max-width:36ch;opacity:.92;position:relative;margin:0}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.auth{padding:40px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:540px}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.roles button{padding:0 4px;font-size:14px}
+.roles button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:14px;color:var(--mut);background:var(--card);padding:10px 12px;border-radius:10px}
+.err{color:var(--red);font-size:14px;min-height:1.2em}
+.mode{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#7a5600,#ffd36b)}
+@media(max-width:760px){#login,#setup{grid-template-columns:1fr}.art{min-height:200px;padding:24px}}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs><g id="metro">
+  <path d="M-20 300 H140 L220 220 H420" stroke="#ffb400" stroke-width="14" fill="none"/>
+  <path d="M60 -20 V120 L140 200 V420" stroke="#00a05a" stroke-width="14" fill="none"/>
+  <path d="M-20 90 H260 L330 160 V420" stroke="#e6261f" stroke-width="14" fill="none"/>
+  <g fill="#fff" stroke="#121620" stroke-width="5"><circle cx="140" cy="200" r="13"/><circle cx="220" cy="220" r="13"/><circle cx="60" cy="90" r="13"/><circle cx="330" cy="300" r="13"/></g></g></defs></svg>
+
+<section id="boot" class="screen on" style="padding:40px;text-align:center;color:var(--mut)">Yüklənir…</section>
+
+<section id="login" class="screen">
+  <div class="art"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#metro"/></svg>
+    <h1 class="brand">Kurs</h1><p>Şagirdlər, qruplar, ödənişlər, imtahanlar — hamısı bir yerdə.</p></div>
+  <form class="auth" id="lf">
+    <h2>Daxil ol</h2>
+    <div class="roles" role="group" aria-label="Giriş növü">
+      <button type="button" data-r="admin" aria-pressed="true">İdarəçi</button>
+      <button type="button" data-r="teacher" aria-pressed="false">Müəllim</button>
+      <button type="button" data-r="parent" aria-pressed="false">Valideyn</button>
+      <button type="button" data-r="student" aria-pressed="false">Şagird</button>
+    </div>
+    <label>İstifadəçi adı<input id="lu" autocomplete="username" autocapitalize="none" required></label>
+    <label>Şifrə<input id="lp" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="le"></div>
+    <button class="pri" type="submit" id="lb">Daxil ol</button>
+    <p class="hint" id="lhint">Şifrənizi unutmusunuzsa, kursun idarəçisinə müraciət edin.</p>
+  </form>
+</section>
+
+<section id="setup" class="screen">
+  <div class="art"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#metro"/></svg>
+    <h1>İlk quraşdırma</h1><p>Baza qoşuldu. İndi kursun adını yazın və idarəçi hesabınızı yaradın — bu, yalnız bir dəfə edilir.</p></div>
+  <form class="auth" id="sf">
+    <h2>İdarəçi hesabı</h2>
+    <label>Kursun adı<input id="sn" required></label>
+    <label>Adınız, soyadınız<input id="sname" required></label>
+    <label>İstifadəçi adı (latın hərfləri, rəqəm)<input id="slogin" autocapitalize="none" required pattern="[a-zA-Z0-9._\-]{3,30}"></label>
+    <label>Şifrə (ən azı 6 simvol)<input id="sp1" type="password" minlength="6" required></label>
+    <label>Şifrə təkrar<input id="sp2" type="password" minlength="6" required></label>
+    <div class="err" id="se"></div>
+    <button class="pri" type="submit">Kursu yarat</button>
+  </form>
+</section>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.bar .brand{font-size:20px;font-weight:800;flex:1;line-height:1.1}
+#me{display:flex;align-items:center;gap:8px;border:0;padding:0 6px;text-align:end}
+#me small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.t-admin{background:var(--red)}.t-teacher{background:var(--blue)}.t-parent{background:var(--green)}.t-student{background:#3a4254}
+nav{display:flex;gap:4px;max-width:1240px;margin:auto;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:10px 14px;border-radius:99px;color:var(--mut);text-decoration:none;font-weight:600;white-space:nowrap}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+main{max-width:1240px;margin:auto;padding:20px 16px 80px}
+</style>
+<section id="app" class="screen">
+  <header>
+    <div class="bar"><span class="brand">Kurs</span><span class="mode" id="modeTag" hidden>Sınaq rejimi</span><button id="me" aria-label="Profil"></button></div>
+    <nav id="nav"></nav>
+  </header>
+  <main id="main"></main>
+</section>
+
+<style>
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}.row>.grow{flex:1 1 160px}
+.head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.head h2{flex:1;margin:0}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.chips button{flex:none;border-radius:99px;min-height:38px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1.1}.stat span{font-size:14px;color:var(--mut)}
+.stat.blue{background:var(--blue);color:#fff}.stat.blue span{color:#fff;opacity:.85}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start}
+.list{display:grid;gap:8px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.item .grow{flex:1 1 180px}.item small{display:block;color:var(--mut);font-size:14px}
+.item.click{cursor:pointer}
+.box{background:var(--card);border-radius:16px;padding:16px}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.no{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.part{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#7a5600,#ffd36b)}
+.info{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.stat.blue .meter{background:rgb(255 255 255/.3)}.stat.blue .meter i{background:#fff}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:12px;color:var(--mut)}
+.bars i{display:block;width:100%;max-width:46px;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:2px}
+.bars b{font-size:12px;color:var(--ink)}
+.hbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.hbar .t{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.hbar .t i{display:block;height:100%;background:var(--blue)}
+.empty{color:var(--mut);padding:18px;text-align:center;background:var(--card);border-radius:14px}
+.note{font-size:14px;color:var(--mut)}
+.wa{background:#25d366;color:#fff;border-color:#25d366;text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{min-height:38px;padding:0 10px;font-size:14px}
+.seg button[aria-pressed=true].s-var{background:var(--green);color:#fff;border-color:var(--green)}
+.seg button[aria-pressed=true].s-yox{background:var(--red);color:#fff;border-color:var(--red)}
+.seg button[aria-pressed=true].s-gec{background:var(--amber);color:#121620;border-color:var(--amber)}
+.seg button[aria-pressed=true].s-uzr{background:var(--blue);color:#fff;border-color:var(--blue)}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut);font-weight:600}
+.back{margin-bottom:12px}
+details summary{cursor:pointer;color:var(--blue);font-weight:600;padding:4px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;display:none;max-width:90vw}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog form{padding:20px;display:grid;gap:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 0}
+.multi{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;margin-top:6px}
+.multi label{display:flex;gap:6px;align-items:center;background:var(--card);padding:6px 10px;border-radius:99px;color:var(--ink)}
+.multi input{width:18px;height:18px;min-height:0;margin:0}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}.chk input{width:22px;height:22px;min-height:0;margin:0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<dialog id="dlg"><form id="df" method="dialog"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
